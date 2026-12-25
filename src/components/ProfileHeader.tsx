@@ -61,18 +61,21 @@ export function ProfileHeader({
               src={MEGHAN_MEDIA.butterflyFilter}
               alt=""
               aria-hidden="true"
+              decoding="async"
               className="w-full h-full object-cover"
             />
             <img
               src={MEGHAN_MEDIA.whiteBow}
               alt=""
               aria-hidden="true"
+              decoding="async"
               className="w-full h-full object-cover"
             />
             <img
               src={MEGHAN_MEDIA.auburnTwists}
               alt=""
               aria-hidden="true"
+              decoding="async"
               className="w-full h-full object-cover"
             />
           </div>

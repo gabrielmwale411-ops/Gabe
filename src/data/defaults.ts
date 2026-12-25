@@ -49,6 +49,7 @@ export const DEFAULT_APP_DATA: AppData = {
       label: '4-Frame Reel',
       caption: 'Press play on that golden smile.',
       mediaUrl: MEGHAN_MEDIA.videoCollage,
+      posterUrl: MEGHAN_MEDIA.auburnTwists,
       mediaType: 'video',
     },
     {
@@ -70,6 +71,7 @@ export const DEFAULT_APP_DATA: AppData = {
       label: 'Good Vibes',
       caption: 'Pure joy & energy.',
       mediaUrl: MEGHAN_MEDIA.videoJoyful,
+      posterUrl: MEGHAN_MEDIA.snapbackHearts,
       mediaType: 'video',
     },
   ],
@@ -176,6 +178,7 @@ export const DEFAULT_APP_DATA: AppData = {
         {
           url: MEGHAN_MEDIA.videoCollage,
           type: 'video',
+          poster: MEGHAN_MEDIA.auburnTwists,
           alt: 'Meghan golden smile four-frame video collage',
         },
       ],
@@ -219,6 +222,7 @@ export const DEFAULT_APP_DATA: AppData = {
         {
           url: MEGHAN_MEDIA.videoJoyful,
           type: 'video',
+          poster: MEGHAN_MEDIA.snapbackHearts,
           alt: 'Meghan smiling and vibing playfully in dark shirt',
         },
       ],

@@ -36,21 +36,17 @@ export function StoriesStrip({
             onClick={() => onOpenStory(idx)}
             className="relative w-[112px] h-[176px] rounded-xl overflow-hidden shrink-0 group cursor-pointer bg-[#1E1033] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7C3AED]"
           >
-            {story.mediaType === 'video' ? (
-              <video
-                src={story.mediaUrl}
-                muted
-                playsInline
-                preload="metadata"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-            ) : (
-              <img
-                src={story.mediaUrl}
-                alt={story.label}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-              />
-            )}
+            <img
+              src={
+                story.mediaType === 'video' && story.posterUrl
+                  ? story.posterUrl
+                  : story.mediaUrl
+              }
+              alt={story.label}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
 
             <div
               aria-hidden="true"

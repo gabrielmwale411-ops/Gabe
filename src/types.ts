@@ -12,6 +12,7 @@ export interface CommentItem {
 export interface PostMedia {
   url: string;
   type: 'image' | 'video';
+  poster?: string;
   isLocal?: boolean;
   localKey?: string;
   alt?: string;
@@ -37,6 +38,7 @@ export interface StoryItem {
   label: string;
   caption: string;
   mediaUrl: string;
+  posterUrl?: string;
   mediaType: 'image' | 'video';
 }
 

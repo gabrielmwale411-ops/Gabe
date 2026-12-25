@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Heart,
   MessageCircle,
+  Play,
   Send,
   Share2,
   Shuffle,
@@ -47,6 +48,7 @@ function MediaTile({
   className?: string;
 }) {
   const [resolvedUrl, setResolvedUrl] = useState(item.isLocal ? '' : item.url);
+  const [videoStarted, setVideoStarted] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -71,13 +73,46 @@ function MediaTile({
   }
 
   if (item.type === 'video') {
+    if (!videoStarted && item.poster) {
+      return (
+        <button
+          type="button"
+          onClick={() => setVideoStarted(true)}
+          aria-label={`Play video: ${item.alt || 'Meghan'}`}
+          className={`relative block w-full bg-[#140A24] overflow-hidden cursor-pointer group ${className}`}
+        >
+          <img
+            src={item.poster}
+            alt={item.alt || 'Video preview'}
+            loading="lazy"
+            decoding="async"
+            className="w-full max-h-[540px] object-cover opacity-90 group-hover:scale-[1.02] transition-transform duration-300"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#1E0B45]/75 via-[#1E0B45]/20 to-transparent"
+          />
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="w-16 h-16 rounded-full bg-white/95 text-[#5B21B6] flex items-center justify-center shadow-2xl ring-4 ring-[#7C3AED]/40 group-hover:scale-105 transition-transform">
+              <Play className="w-7 h-7 ml-1" fill="currentColor" />
+            </span>
+          </span>
+          <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/55 backdrop-blur-sm text-white text-xs font-bold">
+            Tap to play video
+          </span>
+        </button>
+      );
+    }
+
     return (
       <div className={`bg-[#140A24] overflow-hidden ${className}`}>
         <video
           src={resolvedUrl}
+          poster={item.poster || undefined}
           controls
+          autoPlay={videoStarted}
           playsInline
-          preload="metadata"
+          preload="none"
           className="w-full max-h-[540px] object-contain mx-auto"
         />
       </div>
@@ -93,6 +128,8 @@ function MediaTile({
       <img
         src={resolvedUrl}
         alt={item.alt || 'Meghan'}
+        loading="lazy"
+        decoding="async"
         className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
       />
     </button>

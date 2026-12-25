@@ -1,7 +1,7 @@
 import { AppData } from '../types';
 import { DEFAULT_APP_DATA } from '../data/defaults';
 
-const STORAGE_KEY = 'meghan_surprise_clean_v2';
+const STORAGE_KEY = 'meghan_surprise_clean_v3';
 const DB_NAME = 'meghan_fb_media_db';
 const STORE_NAME = 'blobs';
 

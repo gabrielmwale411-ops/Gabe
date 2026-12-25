@@ -45,7 +45,7 @@ function LocalOrStaticImg({
     };
   }, [photo.id, photo.isLocal, photo.url]);
   if (!src) return <div className={`bg-[#EDE9FE] ${className}`} />;
-  return <img src={src} alt={photo.title} className={className} />;
+  return <img src={src} alt={photo.title} loading="lazy" decoding="async" className={className} />;
 }
 
 function LocalOrStaticVideo({ video }: { video: VideoItem }) {
@@ -81,7 +81,7 @@ function LocalOrStaticVideo({ video }: { video: VideoItem }) {
       poster={video.poster || undefined}
       controls
       playsInline
-      preload="metadata"
+      preload="none"
       className="w-full max-h-[540px] object-contain bg-[#120822]"
     />
   );

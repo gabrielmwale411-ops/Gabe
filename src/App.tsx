@@ -532,6 +532,8 @@ export default function App() {
                         <img
                           src={p.url}
                           alt={p.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                         />
                       ) : null}
@@ -563,6 +565,8 @@ export default function App() {
                         <img
                           src={v.poster}
                           alt={v.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform"
                         />
                       ) : null}
