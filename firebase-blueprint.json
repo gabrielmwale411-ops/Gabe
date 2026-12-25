@@ -1,0 +1,112 @@
+{
+  "entities": {
+    "Wish": {
+      "title": "Wish",
+      "description": "A real birthday wish/comment posted on a tribute card.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "author": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "author", "authorId", "text", "visibility", "createdAt"]
+    },
+    "GuestbookNote": {
+      "title": "GuestbookNote",
+      "description": "A signed message in Meghan's birthday guestbook.",
+      "type": "object",
+      "properties": {
+        "author": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["author", "authorId", "text", "visibility", "createdAt"]
+    },
+    "PostReaction": {
+      "title": "PostReaction",
+      "description": "A single user's emoji reaction on a birthday post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reaction": { "type": "string", "enum": ["like", "love", "care", "haha", "wow"] },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "userId", "reaction", "visibility", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "A real birthday note posted to Meghan's surprise page.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "caption": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "author", "authorId", "caption", "visibility", "createdAt"]
+    },
+    "Letter": {
+      "title": "Letter",
+      "description": "A birthday letter written for Meghan.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "body": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "signature": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "unlockOnBirthday": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "author", "authorId", "body", "signature", "unlockOnBirthday", "visibility", "createdAt"]
+    },
+    "BirthdayWishState": {
+      "title": "BirthdayWishState",
+      "description": "Saved candle wish for January 2nd.",
+      "type": "object",
+      "properties": {
+        "wishText": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["wishText", "authorId", "visibility", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/wishes/{wishId}": {
+      "schema": { "$ref": "#/entities/Wish" },
+      "description": "Real birthday wishes/comments on tribute posts."
+    },
+    "/guestbook/{noteId}": {
+      "schema": { "$ref": "#/entities/GuestbookNote" },
+      "description": "Real signed messages in Meghan's birthday guestbook."
+    },
+    "/reactions/{reactionId}": {
+      "schema": { "$ref": "#/entities/PostReaction" },
+      "description": "Real per-user reactions on posts, keyed as {postId}_{userId}."
+    },
+    "/communityPosts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Real birthday notes added to Meghan's wall."
+    },
+    "/letters/{letterId}": {
+      "schema": { "$ref": "#/entities/Letter" },
+      "description": "Real letters written for Meghan."
+    },
+    "/siteState/{stateId}": {
+      "schema": { "$ref": "#/entities/BirthdayWishState" },
+      "description": "Shared birthday wish candle state."
+    }
+  }
+}

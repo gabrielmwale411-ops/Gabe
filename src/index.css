@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F3F0FA;
+    color: #1C1030;
+  }
+
+  .font-display {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+}
+
+@keyframes modalReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes storyProgress {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes candleFlicker {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1) rotate(-1.5deg);
+    opacity: 0.96;
+  }
+  50% {
+    transform: scaleY(1.09) scaleX(0.93) rotate(1.5deg);
+    opacity: 1;
+  }
+}
+
+@keyframes smokeRise {
+  0% {
+    transform: translateY(0) scaleX(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-48px) scaleX(2.4);
+    opacity: 0;
+  }
+}
+
+.animate-modal {
+  animation: modalReveal 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-pop {
+  animation: popIn 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-story-bar {
+  animation: storyProgress 5.5s linear forwards;
+}
+
+.animate-candle {
+  transform-origin: bottom center;
+  animation: candleFlicker 2s ease-in-out infinite;
+}
+
+.animate-smoke {
+  animation: smokeRise 2.2s ease-out forwards;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal,
+  .animate-pop,
+  .animate-story-bar,
+  .animate-candle,
+  .animate-smoke {
+    animation: none;
+  }
+}

@@ -1,0 +1,152 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isVerifiedUser() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(ownerUid) {
+      return isVerifiedUser() && request.auth.uid == ownerUid;
+    }
+
+    function isValidWish(data) {
+      return data.keys().hasAll(['postId', 'author', 'authorId', 'text', 'visibility', 'createdAt'])
+        && data.keys().hasOnly(['postId', 'author', 'authorId', 'text', 'visibility', 'createdAt'])
+        && data.postId is string && data.postId.size() >= 1 && data.postId.size() <= 80 && data.postId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 60
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.authorId == request.auth.uid
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 600
+        && data.visibility == 'public'
+        && data.createdAt == request.time;
+    }
+
+    function isValidGuestbookNote(data) {
+      return data.keys().hasAll(['author', 'authorId', 'text', 'visibility', 'createdAt'])
+        && data.keys().hasOnly(['author', 'authorId', 'text', 'visibility', 'createdAt'])
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 60
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.authorId == request.auth.uid
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 600
+        && data.visibility == 'public'
+        && data.createdAt == request.time;
+    }
+
+    function isValidPostReaction(data, reactionId) {
+      return data.keys().hasAll(['postId', 'userId', 'reaction', 'visibility', 'updatedAt'])
+        && data.keys().hasOnly(['postId', 'userId', 'reaction', 'visibility', 'updatedAt'])
+        && data.postId is string && data.postId.size() >= 1 && data.postId.size() <= 80 && data.postId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userId == request.auth.uid
+        && reactionId == (data.postId + '_' + data.userId)
+        && data.reaction in ['like', 'love', 'care', 'haha', 'wow']
+        && data.visibility == 'public'
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCommunityPost(data) {
+      return data.keys().hasAll(['title', 'author', 'authorId', 'caption', 'visibility', 'createdAt'])
+        && data.keys().hasOnly(['title', 'author', 'authorId', 'caption', 'visibility', 'createdAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 60
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.authorId == request.auth.uid
+        && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 1500
+        && data.visibility == 'public'
+        && data.createdAt == request.time;
+    }
+
+    function isValidLetter(data) {
+      return data.keys().hasAll(['title', 'author', 'authorId', 'body', 'signature', 'unlockOnBirthday', 'visibility', 'createdAt'])
+        && data.keys().hasOnly(['title', 'author', 'authorId', 'body', 'signature', 'unlockOnBirthday', 'visibility', 'createdAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && data.author is string && data.author.size() >= 1 && data.author.size() <= 60
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.authorId == request.auth.uid
+        && data.body is string && data.body.size() >= 1 && data.body.size() <= 4000
+        && data.signature is string && data.signature.size() >= 1 && data.signature.size() <= 80
+        && data.unlockOnBirthday is bool
+        && data.visibility == 'public'
+        && data.createdAt == request.time;
+    }
+
+    function isValidBirthdayWishState(data) {
+      return data.keys().hasAll(['wishText', 'authorId', 'visibility', 'updatedAt'])
+        && data.keys().hasOnly(['wishText', 'authorId', 'visibility', 'updatedAt'])
+        && data.wishText is string && data.wishText.size() >= 1 && data.wishText.size() <= 300
+        && data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 && data.authorId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.authorId == request.auth.uid
+        && data.visibility == 'public'
+        && data.updatedAt == request.time;
+    }
+
+    match /wishes/{wishId} {
+      allow get: if isValidId(wishId) && existing().visibility == 'public';
+      allow list: if existing().visibility == 'public';
+      allow create: if isVerifiedUser() && isValidId(wishId) && isValidWish(incoming());
+      allow delete: if isValidId(wishId) && isOwner(existing().authorId);
+    }
+
+    match /guestbook/{noteId} {
+      allow get: if isValidId(noteId) && existing().visibility == 'public';
+      allow list: if existing().visibility == 'public';
+      allow create: if isVerifiedUser() && isValidId(noteId) && isValidGuestbookNote(incoming());
+      allow delete: if isValidId(noteId) && isOwner(existing().authorId);
+    }
+
+    match /reactions/{reactionId} {
+      allow get: if isValidId(reactionId) && existing().visibility == 'public';
+      allow list: if existing().visibility == 'public';
+      allow create: if isVerifiedUser() && isValidId(reactionId) && isValidPostReaction(incoming(), reactionId);
+      allow update: if isVerifiedUser()
+        && isValidId(reactionId)
+        && isValidPostReaction(incoming(), reactionId)
+        && isOwner(existing().userId)
+        && incoming().userId == existing().userId
+        && incoming().postId == existing().postId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['reaction', 'updatedAt']);
+      allow delete: if isValidId(reactionId) && isOwner(existing().userId);
+    }
+
+    match /communityPosts/{postId} {
+      allow get: if isValidId(postId) && existing().visibility == 'public';
+      allow list: if existing().visibility == 'public';
+      allow create: if isVerifiedUser() && isValidId(postId) && isValidCommunityPost(incoming());
+      allow delete: if isValidId(postId) && isOwner(existing().authorId);
+    }
+
+    match /letters/{letterId} {
+      allow get: if isValidId(letterId) && existing().visibility == 'public';
+      allow list: if existing().visibility == 'public';
+      allow create: if isVerifiedUser() && isValidId(letterId) && isValidLetter(incoming());
+      allow delete: if isValidId(letterId) && isOwner(existing().authorId);
+    }
+
+    match /siteState/{stateId} {
+      allow get: if isValidId(stateId) && stateId == 'birthdayWish' && existing().visibility == 'public';
+      allow create: if isVerifiedUser() && isValidId(stateId) && stateId == 'birthdayWish' && isValidBirthdayWishState(incoming());
+      allow update: if isVerifiedUser()
+        && isValidId(stateId)
+        && stateId == 'birthdayWish'
+        && isValidBirthdayWishState(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['wishText', 'authorId', 'updatedAt']);
+    }
+  }
+}
