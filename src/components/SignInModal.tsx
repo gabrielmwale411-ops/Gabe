@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { LogIn, X } from 'lucide-react';
-import { signInWithGoogle } from '../lib/firebase';
 
 interface SignInModalProps {
   open: boolean;
@@ -18,6 +17,7 @@ export function SignInModal({ open, onClose, onSuccess }: SignInModalProps) {
     setLoading(true);
     setErrorMsg('');
     try {
+      const { signInWithGoogle } = await import('../lib/firebase');
       await signInWithGoogle();
       onSuccess();
       onClose();

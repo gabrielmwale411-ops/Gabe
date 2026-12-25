@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { User } from 'firebase/auth';
 import {
   Cake,
   Check,
@@ -23,31 +23,19 @@ import {
   ReactionType,
 } from './types';
 import {
-  createId,
   loadAppData,
   saveAppData,
 } from './lib/storage';
 import { getBirthdayCountdown } from './lib/countdown';
-import { auth } from './lib/firebase';
-import {
-  addLiveCommunityPost,
-  addLiveGuestbookNote,
-  addLiveLetter,
-  addLiveWish,
+import type {
   LiveCommunityPost,
   LiveGuestbookNote,
   LiveLetter,
   LiveReaction,
   LiveWish,
-  saveLiveBirthdayWish,
-  setLiveReaction,
-  subscribeBirthdayWish,
-  subscribeCommunityPosts,
-  subscribeGuestbook,
-  subscribeLetters,
-  subscribeReactions,
-  subscribeWishes,
 } from './lib/firestoreService';
+
+type FirestoreModule = typeof import('./lib/firestoreService');
 import { FbTopNav } from './components/FbTopNav';
 import { ProfileHeader } from './components/ProfileHeader';
 import { StoriesStrip, StoryViewer } from './components/StoriesStrip';
@@ -87,13 +75,14 @@ export default function App() {
   const [bioDraft, setBioDraft] = useState(data.profile.bio);
   const [toast, setToast] = useState('');
 
-  // Live Firestore synced state
+  // Live Firestore synced state (loaded lazily after first paint so page opens instantaneously)
   const [liveWishes, setLiveWishes] = useState<LiveWish[]>([]);
   const [liveGuestbook, setLiveGuestbook] = useState<LiveGuestbookNote[]>([]);
   const [liveReactions, setLiveReactions] = useState<LiveReaction[]>([]);
   const [livePosts, setLivePosts] = useState<LiveCommunityPost[]>([]);
   const [liveLetters, setLiveLetters] = useState<LiveLetter[]>([]);
   const [liveCandleWish, setLiveCandleWish] = useState('');
+  const firestoreRef = useRef<FirestoreModule | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
@@ -104,22 +93,40 @@ export default function App() {
     saveAppData(data);
   }, [data]);
 
-  // Auth listener
+  // Lazily load Firebase Auth + Firestore listeners after initial paint
   useEffect(() => {
-    return onAuthStateChanged(auth, (u) => setUser(u));
-  }, []);
+    let cancelled = false;
+    const unsubs: Array<() => void> = [];
 
-  // Real-time public listeners (everyone sees live updates immediately!)
-  useEffect(() => {
-    const unsubs = [
-      subscribeWishes(setLiveWishes),
-      subscribeGuestbook(setLiveGuestbook),
-      subscribeReactions(setLiveReactions),
-      subscribeCommunityPosts(setLivePosts),
-      subscribeLetters(setLiveLetters),
-      subscribeBirthdayWish(setLiveCandleWish),
-    ];
-    return () => unsubs.forEach((fn) => fn());
+    const timer = window.setTimeout(() => {
+      void Promise.all([
+        import('firebase/auth'),
+        import('./lib/firebase'),
+        import('./lib/firestoreService'),
+      ])
+        .then(([{ onAuthStateChanged }, { auth }, fs]) => {
+          if (cancelled) return;
+          firestoreRef.current = fs;
+          unsubs.push(onAuthStateChanged(auth, (u) => setUser(u)));
+          unsubs.push(
+            fs.subscribeWishes(setLiveWishes),
+            fs.subscribeGuestbook(setLiveGuestbook),
+            fs.subscribeReactions(setLiveReactions),
+            fs.subscribeCommunityPosts(setLivePosts),
+            fs.subscribeLetters(setLiveLetters),
+            fs.subscribeBirthdayWish(setLiveCandleWish)
+          );
+        })
+        .catch((err) => {
+          console.error('Background sync unavailable:', err);
+        });
+    }, 50);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      unsubs.forEach((fn) => fn());
+    };
   }, []);
 
   const countdown = getBirthdayCountdown(
@@ -243,6 +250,13 @@ export default function App() {
     return [...remote, ...data.letters];
   }, [liveLetters, data.letters]);
 
+  const getFirestore = async () => {
+    if (firestoreRef.current) return firestoreRef.current;
+    const mod = await import('./lib/firestoreService');
+    firestoreRef.current = mod;
+    return mod;
+  };
+
   const handleReact = async (postId: string, reaction: ReactionType) => {
     if (!user) {
       setSignInOpen(true);
@@ -250,7 +264,8 @@ export default function App() {
     }
     const existing = mergedPosts.find((p) => p.id === postId)?.myReaction || null;
     try {
-      await setLiveReaction(postId, reaction, existing);
+      const fs = await getFirestore();
+      await fs.setLiveReaction(postId, reaction, existing);
     } catch {
       showToast('Could not save reaction right now.');
     }
@@ -262,7 +277,8 @@ export default function App() {
       return;
     }
     try {
-      await addLiveWish(postId, author, text);
+      const fs = await getFirestore();
+      await fs.addLiveWish(postId, author, text);
       showToast('Birthday wish saved live!');
     } catch {
       showToast('Could not post wish right now.');
@@ -275,7 +291,8 @@ export default function App() {
       return;
     }
     try {
-      await addLiveGuestbookNote(author, text);
+      const fs = await getFirestore();
+      await fs.addLiveGuestbookNote(author, text);
       showToast('Signed Meghan’s guestbook live!');
     } catch {
       showToast('Could not save guestbook note.');
@@ -346,8 +363,9 @@ export default function App() {
       return;
     }
     try {
+      const fs = await getFirestore();
       const authorClean = (newPost.label || '').replace(/^Posted by\s*/i, '') || user.displayName || 'Guest';
-      await addLiveCommunityPost(newPost.title, authorClean, newPost.caption);
+      await fs.addLiveCommunityPost(newPost.title, authorClean, newPost.caption);
       setActiveTab('posts');
       showToast('Birthday note shared live for everyone!');
     } catch {
@@ -781,7 +799,8 @@ export default function App() {
                 return;
               }
               try {
-                await addLiveLetter(title, author, body);
+                const fs = await getFirestore();
+                await fs.addLiveLetter(title, author, body);
                 showToast('Letter saved live for Meghan!');
               } catch {
                 showToast('Could not save letter right now.');
@@ -839,7 +858,8 @@ export default function App() {
             return;
           }
           try {
-            await saveLiveBirthdayWish(wish);
+            const fs = await getFirestore();
+            await fs.saveLiveBirthdayWish(wish);
             showToast('Birthday wish saved live!');
           } catch {
             showToast('Could not save wish right now.');
