@@ -45,7 +45,7 @@ function LocalOrStaticImg({
     };
   }, [photo.id, photo.isLocal, photo.url]);
   if (!src) return <div className={`bg-[#EDE9FE] ${className}`} />;
-  return <img src={src} alt={photo.title} loading="lazy" decoding="async" className={className} />;
+  return <img src={src} alt={photo.title} className={className} />;
 }
 
 function LocalOrStaticVideo({ video }: { video: VideoItem }) {

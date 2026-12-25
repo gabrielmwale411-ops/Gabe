@@ -84,8 +84,6 @@ function MediaTile({
           <img
             src={item.poster}
             alt={item.alt || 'Video preview'}
-            loading="lazy"
-            decoding="async"
             className="w-full max-h-[540px] object-cover opacity-90 group-hover:scale-[1.02] transition-transform duration-300"
           />
           <div
@@ -128,8 +126,6 @@ function MediaTile({
       <img
         src={resolvedUrl}
         alt={item.alt || 'Meghan'}
-        loading="lazy"
-        decoding="async"
         className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
       />
     </button>
